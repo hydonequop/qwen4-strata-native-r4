@@ -1,0 +1,25 @@
+Qwen4 · STRATA Native R4 v4.0.0 — portable distribution
+
+This is a community Windows build based on Strata and PolyStrata.
+https://github.com/Niko1221/Strata  (MIT, Strata.txt)
+https://github.com/simplexai-labs/PolyStrata  (MIT, PolyStrata.txt)
+The R4 build adds gfx1010, Haswell, prompt/window handling and output-head cache changes.
+Experiment snapshot 29ca86cd838ff40b10e855835d4d9bf3645d62a6. A diagnostic source
+label in the distributed PE was shortened to remove a local build path.
+The terminal includes the local multi-shard splitter, reasoning normalization and
+a portable startup script. Web font and KaTeX notices are included under
+runtime/terminal/serve/web/fonts and vendor/katex inside that web directory.
+GGML, llama.cpp, stb and other bundled notices are alongside this file.
+
+AMD HIP runtime, BLAS, rocSOLVER and associated kernels for gfx1010.
+TheRock package 10.2.0a20260930, build fa5dfdfd4a3fdb73cb2dc8405cf6c7e4f6795288.
+https://github.com/ROCm/TheRock  See AMD/ for individual terms.
+Microsoft Visual C++ runtime 14.44.35112 (app-local x64 CRT redistributables).
+Copyright Microsoft Corporation. All rights reserved. For use with this application.
+Python 3.12.10 embedded x64, runtime/python/LICENSE.txt.
+https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip
+NumPy, Pillow, Jinja2, MarkupSafe, regex, psutil and PyYAML license files and
+metadata are in runtime/python/Lib/site-packages/<package>-<version>.dist-info.
+This archive does not include weights or display drivers. Obtain model files
+separately under the provider's terms at https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF
+No upstream endorsement or cross-device performance guarantee is implied.

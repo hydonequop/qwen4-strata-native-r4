@@ -1,35 +1,60 @@
-# Qwen4 · STRATA Native R4 Agent
+# Qwen4 · STRATA Native R4
 
-在 Windows、Xeon E5-2666 v3（AVX2）、RX 5600 XT 6 GB（gfx1010）和 32 GB RAM 上，研究本地编程 Agent 的端到端耗时。当前选用原版 Qwen4-35B-A3B Q4_K_M 配合 R4 Agent。Swift 仍是独立实验。
+在 **6 GB 显存的 RX 5600 XT** 上本地运行 Qwen4-35B-A3B。R4 把专家计算分配给 AMD GPU 和 AVX2 CPU，利用系统内存和 SSD 容纳显存放不下的权重。希望使用老平台的朋友也能直接试用、比较结果、报告问题。
 
-本仓库提供增量源码、运行入口、任务定义和脱敏数据。模型、编译产物、R3 工程、机器路径和密钥需在本地准备。下载源码即可离线复核成绩，运行推理还需要配套环境。
+**[下载 Windows 便携版](https://github.com/hydonequop/qwen4-strata-native-r4/releases/latest) · [模型文件](#模型下载) · [研发与实测](RESEARCH.md) · [English](#english)**
 
-## 复核结果
+## 三步启动
 
-用 Python 3.12 在仓库根目录运行 `python results/summary.py` 即可从 [请求记录](results/requests.csv) 重新汇总。14 次共同请求分为 8 组，组内每次都通过才得分。预热数学题与可选视觉题单列。耗时为共同请求耗时之和，不含加载模型。
+1. 在 Release 的 **Assets** 中下载名称以 `win-x64-gfx1010.zip` 结尾的便携包。完整解压到可写的 SSD 短路径，例如 `C:\R4`。GitHub 自动生成的 Source code 压缩包只含源码。
+2. 将下表中四个必需的 GGUF 文件放到解压目录的 `models` 下，保留原名。需要看图时再放入第五个文件。
+3. 双击 **Start.cmd**。首次启动会核对 SHA-256，提取主干，建立专家索引、分词器和 MTP 缓存。大文件转换可能需要几分钟。保留控制台，等待浏览器打开 [本机聊天页](http://127.0.0.1:8095/)。按 Ctrl+C 停止。
 
-| 版本 | 记录 | 通过组数 | 耗时 |
-|---|---|---:|---:|
-| Guard | desk-stock / guard-repeat | 7/8、7/8 | 63.66 / 63.12 秒 |
-| 初版 Agent | agent-stock | 6/8 | 54.83 秒 |
-| 固定专家放置并缓存输出头 | host-check / host-repeat | 7/8、7/8 | 52.99 / 50.97 秒 |
+| 适用范围 | 首版配置 |
+|---|---|
+| 实测平台 | Windows x64 · Xeon E5-2666 v3 · AVX2 · 32 GB RAM · RX 5600 XT 6 GB（gfx1010） |
+| 已打包 | R4 引擎、CPU 视觉程序、内嵌 Python、HIP 与数学库、网页服务、模型转换工具 |
+| 仍需准备 | 可用的 AMD 显卡驱动、下表权重。下载前建议留 65 GiB，模型就位后至少留 25 GiB 给缓存 |
+| 支持边界 | 此构建针对 gfx1010。其他 GPU、纯 CPU 和 Linux 需要独立适配，尚未验证 |
 
-两次均值从 63.39 秒降到 51.98 秒，缩短约 18%。中文状态排序仍有错误。样本很小，不能由此推断普遍的准确率或其他平台的速度。记录来自 128K 容量下的短任务。256K 是新入口的配置值，未经满载验证。
+## 模型下载
 
-- 保留动态专家路由，用 `--adapt-every 0 --adapt-swaps 0` 停止跨请求交换专家位置，减少请求顺序对结果的影响。没有默认跳过专家。
-- 短请求保留输出头。主机缓存 Q8_0 输出头额外占用约 515 MiB，内存不足时回退文件读取。用 `R4_NO_HOST_HEAD=1` 可禁用。见 [实验摘要](results/comparison.json) 中的 release-check 与 host-repeat，恢复操作从 2182.8 ms 降至 121.8 ms，但 OpenCode 约 5K token 首次预填充仍需约 42.43 秒。
-- [native](native) 包含历史片段草稿、验证窗口、缓存和 HIP 实验。历史草稿须经目标模型验证。实验文件存在不代表已在默认配置启用。独立历史索引检查可用 C++17 编译 native/test.cpp。构建增量引擎需设置 POLYSTRATA_ROOT，准备匹配的 diagnostics/native-r3 和 build/native-agent-20261214 编译目录及 Windows HIP 工具链，在 native 目录依次执行 `python build.py --agent` 和 `python build_head.py`。脚本依赖特定源码标记及 Ninja 对象布局，无法直接应用于任意上游版本。
-- [swift](swift) 包含 RAD1 短文本 CPU 参考路径，覆盖 40 层，尚未完成整模型 AMD 加速。安装 requirements.txt 中的依赖，在 x64 MSVC 开发者命令行进入 swift，设置 SWIFT_RAD 为匹配的 RAD1 文件路径，执行 build.bat，再运行 `python swift_text.py "The capital of France is" -n 2`。
+选用 [ggml-org 的 Qwen4-35B-A3B-GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/3491e7cd686ae33d406931faf76db98fc6cb9c06)，下方链接固定到与实测相同的版本。第 1 片主要是元数据，文件很小。第 2 片含运行时需要的 PLE 表，转换完成后请保留所有分片。不要混用同名的单文件量化。
 
-## Windows 推理入口
+| 用途 | 点击下载 | 大小 |
+|---|---|---:|
+| 必需 | [Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf?download=true) | 0.011 GB |
+| 必需 | [Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf?download=true) | 27.990 GB |
+| 必需 | [Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf?download=true) | 4.897 GB |
+| 视觉可选 | [mmproj-Qwen4-35B-A3B-Q8_0.gguf](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/mmproj-Qwen4-35B-A3B-Q8_0.gguf?download=true) | 0.614 GB |
+| 必需 | [mtp-Qwen4-35B-A3B-Q4_0.gguf](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/mtp-Qwen4-35B-A3B-Q4_0.gguf?download=true) | 1.087 GB |
 
-已有 R4 Agent 运行目录的用户可将 R4-Agent.bat 和 r4_lan.py 放在现有 host.py 旁。仓库附 host.py 供核对。需已有匹配的 manifest.json、profile.json、experts.bin、strata.exe、模型分片、分词器、依赖库及上游 API 服务。请保留原文件的完整性校验。
+[全部哈希值](portable/runtime/models.json) · [纯文本下载清单](portable/models/Download.txt)
 
-1. 在 Python 3.12 环境执行 `python -m pip install -r requirements.txt`。为当前用户配置环境变量 STRATA_API_KEY，使用自己的随机密钥，至少 24 位，仅含英文字母、数字、下划线或短横线。
-2. 双击 R4-Agent.bat，等待 LAN ready。默认仅限本机 `http://127.0.0.1:8095/v1`，模型名 `r4-stock`。客户端用 Bearer 密钥。按 Ctrl+C 停止。
-3. 如需局域网访问，将 R4_BIND 设为本机局域网 IPv4 地址，R4_SUBNET 设为对应的私有网段，仅向该网段开放 TCP 8095。HTTP 仅适用于可信网络。后端管理端口 18098 保持本机监听。
-4. 在 /v1/chat/completions 的 JSON 请求里设置 `"reasoning_effort":"low"`，可选 off、low、high、xhigh，按次生效。
+## 本机 API 与参数
 
-## 来源
+默认只监听回环地址，无需密钥。请在可信电脑上运行，不要把端口转发到公网。OpenAI 兼容客户端填 `http://127.0.0.1:8095/v1` 和模型 ID `r4-stock`。如客户端强制要求 API Key，在默认本机模式下可填 `local`。若已配置 `STRATA_API_KEY`，请使用自己设置的值。
 
-引擎接口和工程基础来自 [Strata](https://github.com/Niko1221/Strata) 与 [PolyStrata](https://github.com/simplexai-labs/PolyStrata)。Swift 实验参考 [Radiance AMD](https://github.com/opengfx1030/radiance) 与 [Swift RAD1 模型](https://huggingface.co/davetha/Swift-Qwen4-35B-A3B-Radiance-IQ4R-V4-DFlash2)。第三方声明保存在 [licenses](licenses/)，模型按各自授权另行获取。
+向 `/v1/chat/completions` 发送请求时，`reasoning_effort` 可逐次设为 `off`、`low`、`high` 或 `xhigh`。
+
+```json
+{"model":"r4-stock","messages":[{"role":"user","content":"请用一句话解释什么是混合专家模型。"}],"reasoning_effort":"low","max_tokens":256}
+```
+
+- 默认上下文容量 128K。环境变量 `R4_CONTEXT` 支持 32768、65536、131072、262144。256K 为实验配置，未做满载验证。实际可用长度受内存、显存与系统提交限制影响。
+- 端口冲突时可修改 `R4_PORT`。设置 `R4_NO_BROWSER=1` 可关闭自动打开网页。
+- 检查 `cache/engine.log` 诊断问题。转换中断或缓存损坏时，先停服务并移走 `cache` 目录，再双击重建。分享日志前请删除本机路径、对话和密钥。
+
+## 性能与限制
+
+早期 128K 容量下的 14 次短请求覆盖工具调用、SQL、代码编辑和对话恢复等 8 组任务。Guard 与 R4 各测两轮，平均耗时由 63.39 秒降至 51.98 秒，双方均通过 7 组，中文状态排序仍失败。这个结果不能外推为通用吞吐量。约 5K token 的 OpenCode 首次预填充仍需约 42 秒。[查看原始计时、复核方法和已知问题](RESEARCH.md)。
+
+[portable](portable) 收录便携入口、模型清单和三分片转换改动，运行请下载 Release。仓库保留 [原生增量源码](native)、[Swift CPU 实验](swift)、[早期局域网入口说明](LEGACY.md)。Swift 目前仅作研究。源码快照需要配套 R3 工程才能重新链接引擎。
+
+## English
+
+**Windows x64 portable build for AMD gfx1010 and AVX2.** Tested on an RX 5600 XT 6 GB, Xeon E5-2666 v3 and 32 GB RAM. Install a working AMD driver and allow 65 GiB of free SSD space before downloading. Extract the [release ZIP](https://github.com/hydonequop/qwen4-strata-native-r4/releases/latest) to a short, writable path. Put the three Q4_K_M shards and the Q4_0 MTP file from the [download list](portable/models/Download.txt) in `models`. Add the Q8_0 mmproj file for vision. Double-click **Start.cmd** and keep the console open. The first run verifies and prepares the files. Later launches reuse the cache. Keep the original files. Open http://127.0.0.1:8095/ for chat, or use model `r4-stock` at `http://127.0.0.1:8095/v1`. Localhost only by default. The 256K option is experimental.
+
+## 致谢
+
+基于 [Strata](https://github.com/Niko1221/Strata) 与 [PolyStrata](https://github.com/simplexai-labs/PolyStrata) 的社区改进版本。第三方版权声明见 [licenses](licenses) 和随包附带的 [组件说明](portable/licenses/COMPONENTS.txt)。权重单独获取并遵循发布方条款。

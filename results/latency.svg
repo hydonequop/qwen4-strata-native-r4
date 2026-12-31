@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 458" width="940" height="458" role="img">
+<title>五组请求的累计用时对照，单位秒，越短越快</title>
+<rect width="940" height="458" fill="#f6f8fa" rx="14"/>
+<g font-family="Segoe UI,Arial,Microsoft YaHei,PingFang SC,sans-serif" font-size="16" fill="#17293e">
+<text x="24" y="36" font-size="22" fill="#17293e" font-weight="700" text-anchor="start">同题完成时间</text>
+<text x="183" y="35" font-size="16" fill="#50617a" font-weight="400" text-anchor="start">秒 · 越短越快</text>
+<rect x="567" y="22" width="22" height="13" rx="3" fill="#607590"/>
+<text x="597" y="35" font-size="17" fill="#17293e" font-weight="600" text-anchor="start">早期 Native</text>
+<rect x="752" y="22" width="22" height="13" rx="3" fill="#00796b"/>
+<text x="782" y="35" font-size="17" fill="#17293e" font-weight="600" text-anchor="start">R4 v4.0.0</text>
+<path stroke="#d6dee6" d="M192 80V410"/>
+<text x="192" y="71" font-size="14" fill="#556981" font-weight="400" text-anchor="middle">0</text>
+<path stroke="#d6dee6" d="M298 80V410"/>
+<text x="298" y="71" font-size="14" fill="#556981" font-weight="400" text-anchor="middle">10</text>
+<path stroke="#d6dee6" d="M404 80V410"/>
+<text x="404" y="71" font-size="14" fill="#556981" font-weight="400" text-anchor="middle">20</text>
+<path stroke="#d6dee6" d="M510 80V410"/>
+<text x="510" y="71" font-size="14" fill="#556981" font-weight="400" text-anchor="middle">30</text>
+<path stroke="#d6dee6" d="M616 80V410"/>
+<text x="616" y="71" font-size="14" fill="#556981" font-weight="400" text-anchor="middle">40</text>
+<path stroke="#d6dee6" d="M722 80V410"/>
+<text x="722" y="71" font-size="14" fill="#556981" font-weight="400" text-anchor="middle">50</text>
+<text x="908" y="71" font-size="14" fill="#556981" font-weight="400" text-anchor="end">耗时变化</text>
+<text x="24" y="114" font-size="18" fill="#17293e" font-weight="600" text-anchor="start">代码改名 × 2</text>
+<rect x="192" y="85" width="463.66" height="17" rx="3" fill="#607590"/>
+<text x="665.66" y="100" font-size="16" fill="#607590" font-weight="600" text-anchor="start">43.74</text>
+<rect x="192" y="109" width="177.89" height="17" rx="3" fill="#00796b"/>
+<text x="379.89" y="124" font-size="16" fill="#00796b" font-weight="600" text-anchor="start">16.78</text>
+<text x="908" y="114" font-size="19" fill="#00796b" font-weight="700" text-anchor="end">-61.6%</text>
+<text x="24" y="180" font-size="18" fill="#17293e" font-weight="600" text-anchor="start">两步工具与回答</text>
+<rect x="192" y="151" width="306.49" height="17" rx="3" fill="#607590"/>
+<text x="508.49" y="166" font-size="16" fill="#607590" font-weight="600" text-anchor="start">28.91</text>
+<rect x="192" y="175" width="83.74" height="17" rx="3" fill="#00796b"/>
+<text x="285.74" y="190" font-size="16" fill="#00796b" font-weight="600" text-anchor="start">7.90</text>
+<text x="908" y="180" font-size="19" fill="#00796b" font-weight="700" text-anchor="end">-72.7%</text>
+<text x="24" y="246" font-size="18" fill="#17293e" font-weight="600" text-anchor="start">检索并恢复会话</text>
+<rect x="192" y="217" width="269.92" height="17" rx="3" fill="#607590"/>
+<text x="471.92" y="232" font-size="16" fill="#607590" font-weight="600" text-anchor="start">25.46</text>
+<rect x="192" y="241" width="139.57" height="17" rx="3" fill="#00796b"/>
+<text x="341.57" y="256" font-size="16" fill="#00796b" font-weight="600" text-anchor="start">13.17</text>
+<text x="908" y="246" font-size="19" fill="#00796b" font-weight="700" text-anchor="end">-48.3%</text>
+<text x="24" y="312" font-size="18" fill="#17293e" font-weight="600" text-anchor="start">SQLite × 2</text>
+<rect x="192" y="283" width="253.49" height="17" rx="3" fill="#607590"/>
+<text x="455.49" y="298" font-size="16" fill="#607590" font-weight="600" text-anchor="start">23.91</text>
+<rect x="192" y="307" width="63.98" height="17" rx="3" fill="#00796b"/>
+<text x="265.98" y="322" font-size="16" fill="#00796b" font-weight="600" text-anchor="start">6.04</text>
+<text x="908" y="312" font-size="19" fill="#00796b" font-weight="700" text-anchor="end">-74.8%</text>
+<text x="24" y="378" font-size="18" fill="#17293e" font-weight="600" text-anchor="start">中文状态 × 2</text>
+<rect x="192" y="349" width="172.68" height="17" rx="3" fill="#607590"/>
+<text x="374.68" y="364" font-size="16" fill="#607590" font-weight="600" text-anchor="start">16.29</text>
+<rect x="192" y="373" width="45.20" height="17" rx="3" fill="#00796b"/>
+<text x="247.2" y="388" font-size="16" fill="#00796b" font-weight="600" text-anchor="start">4.26</text>
+<text x="908" y="378" font-size="19" fill="#00796b" font-weight="700" text-anchor="end">-73.8%</text>
+<text x="24" y="438" font-size="15" fill="#50617a" font-weight="400" text-anchor="start">14 次请求中的 5 组  ·  同机单轮  ·  不含模型启动  ·  中文状态题两版均未通过</text>
+</g></svg>
